@@ -111,11 +111,6 @@ describe.skipIf(!url)("başvuru servisi (gerçek PostgreSQL)", () => {
       const b = await s.createApplication(await parse(c.id, { position: "Başka" }), { now: NOW });
       await expect(s.updateApplication(b.id, await parse(c.id, { position: "Başka", cvFileId: archived.id }), { now: NOW })).rejects.toMatchObject({ code: "CONFLICT" });
     });
-    it("listCvOptions arşivlenmişleri göstermez", async () => {
-      await cv("a");
-      await cv("b", true);
-      expect((await (await svc()).listCvOptions()).map((x) => x.fileName)).toEqual(["a.pdf"]);
-    });
   });
 
   describe("olası tekrar uyarısı", () => {

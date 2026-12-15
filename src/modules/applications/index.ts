@@ -4,4 +4,4 @@ export { ApplicationFormDialog } from "./components/application-form-dialog";
 export { ApplicationTable } from "./components/application-table";
 export { CompanyApplicationsPanel } from "./components/company-applications-panel";
 export { applicationListFilterSchema } from "./schema";
-export { listApplications, listCvOptions } from "./service";
+export { listApplications } from "./service";

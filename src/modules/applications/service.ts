@@ -124,8 +124,3 @@ export async function listApplicationsForCompany(companyId: string) {
     select: { id: true, position: true, status: true, appliedAt: true, createdAt: true },
   });
 }
-
-/** Başvuru formundaki CV seçimi için arşivlenmemiş CV'ler (CV yükleme Aşama 6'da; o zamana dek boş olabilir). */
-export async function listCvOptions() {
-  return getDb().cvFile.findMany({ where: { archivedAt: null }, orderBy: { fileName: "asc" }, select: { id: true, fileName: true } });
-}

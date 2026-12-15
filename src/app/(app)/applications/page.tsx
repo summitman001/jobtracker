@@ -4,7 +4,8 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { ApplicationFilters, ApplicationFormDialog, ApplicationTable, applicationListFilterSchema, listApplications, listCvOptions } from "@/modules/applications";
+import { ApplicationFilters, ApplicationFormDialog, ApplicationTable, applicationListFilterSchema, listApplications } from "@/modules/applications";
+import { listCvOptions } from "@/modules/cv";
 import { listCompanyOptions } from "@/modules/companies";
 
 export const metadata: Metadata = { title: "Başvurular" };

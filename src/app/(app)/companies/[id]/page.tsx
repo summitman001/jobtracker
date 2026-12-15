@@ -7,7 +7,8 @@ import { Panel } from "@/components/shared/panel";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/dates";
 import { CompanyFormDialog, DeleteCompanyButton, getCompany } from "@/modules/companies";
-import { ApplicationFormDialog, CompanyApplicationsPanel, listCvOptions } from "@/modules/applications";
+import { ApplicationFormDialog, CompanyApplicationsPanel } from "@/modules/applications";
+import { listCvOptions } from "@/modules/cv";
 import { ContactsPanel } from "@/modules/contacts";
 
 export async function generateMetadata({ params }: PageProps<"/companies/[id]">): Promise<Metadata> {
