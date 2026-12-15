@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +7,7 @@ import { Panel } from "@/components/shared/panel";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/dates";
 import { CompanyFormDialog, DeleteCompanyButton, getCompany } from "@/modules/companies";
+import { ApplicationFormDialog, CompanyApplicationsPanel, listCvOptions } from "@/modules/applications";
 import { ContactsPanel } from "@/modules/contacts";
 
 export async function generateMetadata({ params }: PageProps<"/companies/[id]">): Promise<Metadata> {
@@ -28,6 +29,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
   const { id } = await params;
   const company = await getCompany(id);
   if (!company) notFound();
+  const cvs = await listCvOptions();
 
   return (
     <>
@@ -41,6 +43,16 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
           trigger={
             <Button variant="outline">
               <Pencil /> Düzenle
+            </Button>
+          }
+        />
+        <ApplicationFormDialog
+          companies={[{ id: company.id, name: company.name }]}
+          cvs={cvs}
+          defaultCompanyId={company.id}
+          trigger={
+            <Button variant="outline">
+              <Plus /> Başvuru ekle
             </Button>
           }
         />
@@ -65,6 +77,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
           </dl>
         </Panel>
         <ContactsPanel companyId={company.id} />
+        <CompanyApplicationsPanel companyId={company.id} />
       </div>
     </>
   );
