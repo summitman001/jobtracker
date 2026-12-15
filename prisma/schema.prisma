@@ -1,4 +1,4 @@
-// Aşama 1: yalnızca bağlantı ve istemci üreticisi. Modeller Aşama 2'de eklenecek.
+// JobTracker veri şeması (PLAN.md §4). Zaman damgaları timestamptz; takvim günleri @db.Date.
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -6,4 +6,235 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum ApplicationStatus {
+  PREPARING // Hazırlanıyor
+  SENT // Gönderildi
+  AWAITING_REPLY // Yanıt Bekleniyor
+  REPLIED // Yanıt Geldi
+  INTERVIEW // Görüşme
+  REJECTED // Olumsuz
+  OFFER // Teklif
+  COMPLETED // Tamamlandı
+}
+
+enum ApplicationMethod {
+  EMAIL
+  WEBSITE
+  LINKEDIN
+  REFERRAL
+  OTHER
+}
+
+enum EmailDirection {
+  OUTBOUND
+  INBOUND
+}
+
+enum EmailStatus {
+  DRAFT
+  SENDING
+  SENT
+  FAILED
+  RECEIVED
+}
+
+enum ReminderType {
+  FOLLOW_UP
+  INTERVIEW
+  CUSTOM
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  /// name'in küçük harf + boşluk normalize hali; tekrar kontrolü için UNIQUE
+  nameKey     String   @unique
+  website     String?
+  industry    String?
+  city        String?
+  description String?
+  notes       String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  contacts     Contact[]
+  applications Application[]
+  emailLogs    EmailLog[]
+
+  @@index([city])
+  @@index([industry])
+}
+
+model Contact {
+  id           String   @id @default(cuid())
+  companyId    String
+  name         String
+  /// Küçük harfe normalize edilir
+  email        String
+  department   String?
+  phone        String?
+  /// KVKK şeffaflığı: adres nereden alındı
+  emailSource  String?
+  /// true ise bu kişiye gönderim engellenir
+  doNotContact Boolean  @default(false)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  emailLogs EmailLog[]
+
+  @@unique([companyId, email])
+  @@index([email])
+}
+
+model CvFile {
+  id          String    @id @default(cuid())
+  fileName    String
+  description String?
+  /// Depolamadaki rastgele anahtar (dosya konumu)
+  storageKey  String    @unique
+  mimeType    String
+  sizeBytes   Int
+  /// Aynı içeriğin tekrar yüklenmesini önler
+  sha256      String    @unique
+  /// Kullanılmış CV silinmez, arşivlenir
+  archivedAt  DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  applications Application[]
+  emailLogs    EmailLog[]
+  settings     UserSettings[]
+
+  @@index([archivedAt])
+}
+
+model Application {
+  id                 String            @id @default(cuid())
+  companyId          String
+  cvFileId           String?
+  position           String
+  jobUrl             String?
+  appliedAt          DateTime?         @db.Date
+  method             ApplicationMethod
+  status             ApplicationStatus @default(PREPARING)
+  notes              String?
+  lastContactAt      DateTime?         @db.Timestamptz(3)
+  nextFollowUpAt     DateTime?         @db.Date
+  /// İlk yanıt alındığında set edilir ("yanıt alınan" sayacının kaynağı)
+  respondedAt        DateTime?         @db.Timestamptz(3)
+  /// İlk kez görüşmeye çağrıldığında set edilir ("görüşmeye çağrılan" sayacının kaynağı)
+  interviewInvitedAt DateTime?         @db.Timestamptz(3)
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  cvFile    CvFile?    @relation(fields: [cvFileId], references: [id], onDelete: Restrict)
+  emailLogs EmailLog[]
+  reminders Reminder[]
+
+  @@index([status])
+  @@index([companyId])
+  @@index([cvFileId])
+  @@index([appliedAt])
+  @@index([nextFollowUpAt])
+  @@index([status, nextFollowUpAt])
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  subject   String
+  /// Düz metin; {{company}}, {{position}} gibi yer tutucular içerebilir
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  emailLogs EmailLog[]
+}
+
+model EmailLog {
+  id             String         @id @default(cuid())
+  direction      EmailDirection
+  status         EmailStatus
+  applicationId  String?
+  companyId      String?
+  contactId      String?
+  templateId     String?
+  cvFileId       String?
+  // Anlık görüntü alanları: ilişkili kayıt silinse de geçmiş okunabilir kalır
+  toEmail        String
+  fromEmail      String
+  subject        String
+  body           String
+  attachmentName String?
+  /// Aynı taslağın ikinci kez gönderilmesini veritabanı seviyesinde engeller
+  idempotencyKey String         @unique
+  /// null değerler çakışmaz; yalnızca dolu Gmail kimlikleri tekil olmalı
+  gmailMessageId String?        @unique
+  gmailThreadId  String?
+  errorMessage   String?
+  sentAt         DateTime?      @db.Timestamptz(3)
+  receivedAt     DateTime?      @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+
+  application Application?   @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  company     Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contact     Contact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  template    EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  cvFile      CvFile?        @relation(fields: [cvFileId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId])
+  @@index([companyId])
+  @@index([contactId])
+  @@index([templateId])
+  @@index([cvFileId])
+  @@index([gmailThreadId])
+  @@index([status])
+  @@index([toEmail])
+  @@index([sentAt])
+}
+
+model Reminder {
+  id            String       @id @default(cuid())
+  applicationId String
+  type          ReminderType
+  title         String
+  note          String?
+  dueAt         DateTime     @db.Timestamptz(3)
+  doneAt        DateTime?    @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([dueAt])
+  @@index([doneAt, dueAt])
+  @@index([applicationId])
+}
+
+/// Tekil kayıt: id her zaman "singleton" (CHECK kısıtı migration'da)
+model UserSettings {
+  id                   String    @id @default("singleton")
+  displayName          String?
+  signature            String?
+  defaultCvFileId      String?
+  defaultFollowUpDays  Int       @default(7)
+  dailySendLimit       Int       @default(20)
+  retentionMonths      Int?
+  gmailAddress         String?
+  /// AES-256-GCM ile şifreli, "v1:..." biçiminde; düz metin asla saklanmaz
+  gmailRefreshTokenEnc String?
+  gmailScopes          String?
+  gmailConnectedAt     DateTime? @db.Timestamptz(3)
+  gmailNeedsReauth     Boolean   @default(false)
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
+
+  defaultCvFile CvFile? @relation(fields: [defaultCvFileId], references: [id], onDelete: SetNull)
+
+  @@index([defaultCvFileId])
 }
