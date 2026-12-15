@@ -124,3 +124,18 @@ export async function listApplicationsForCompany(companyId: string) {
     select: { id: true, position: true, status: true, appliedAt: true, createdAt: true },
   });
 }
+
+/**
+ * E-posta başarıyla gönderilince çağrılır: son iletişim tarihi güncellenir; "Hazırlanıyor" ise "Gönderildi" olur
+ * (başvuru tarihi boşsa bugüne ayarlanır). Diğer durumlar (örn. Görüşme) değiştirilmez.
+ */
+export async function recordEmailSent(applicationId: string, now = new Date()): Promise<void> {
+  const db = getDb();
+  const app = await db.application.findUnique({ where: { id: applicationId } });
+  if (!app) return;
+  const effects = app.status === "PREPARING" ? computeStatusEffects(app, "SENT", now, todayInIstanbul(now)) : {};
+  await db.application.update({
+    where: { id: applicationId },
+    data: { lastContactAt: now, ...(app.status === "PREPARING" ? { status: "SENT" as const, ...effects } : {}) },
+  });
+}
