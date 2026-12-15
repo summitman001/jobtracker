@@ -490,3 +490,13 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - `bodySizeLimit` 26 MB: `CV_MAX_BYTES` üst sınırı (25 MB) kadar; gerçek sınır sunucu kodunda uygulanır. Bu sınır diğer Server Action'ları da kapsar.
 - VARSAYIM: PDF içeriğinin zararsızlığı (gömülü script vb.) taranmaz; yalnızca imza kontrol edilir ve dosya hiç satır içi (inline) sunulmaz, hep indirilir.
 - Virüs taraması, `defaultCvFileId` ayarı (Aşama 7/10) ve önizleme yoktur.
+
+## 14. Aşama 7 notları
+
+- Şablon motoru `template-engine.ts`: yalnızca `{{company}}`, `{{position}}`, `{{contactName}}`, `{{senderName}}`. Bilinmeyen yer tutucu, `{{{`/`}}}` ve kapanmamış parantez kayıtta ve doldurmada hata verir. Kullanılan değişkenin değeri boş/eksikse hata verir (sessizce boş bırakılmaz). Tek geçiş: değerlerin içindeki `{{...}}` yeniden işlenmez. Konuda satır sonları boşluğa çevrilir (başlık enjeksiyonu).
+- Çıktı yalnızca düz metin; önizleme `<pre>` içinde React kaçışıyla gösterilir. Gönderimde (Aşama 8) `text/plain` gönderilmeli.
+- Şablon adı harf duyarsız benzersiz. Şablon silinince `EmailLog.templateId` boşalır, kayıtlar kalır.
+- Önizleme tarayıcıda aynı motorla çalışır; değerler elle girilir veya gerçek bir başvuru/kişiden doldurulur. Örnek veri önceden yazılmaz.
+- `senderName` için `UserSettings.displayName` Ayarlar sayfası (Aşama 8) gelince kullanılacak; şimdilik önizlemede elle girilir.
+- Şablon sayfası `/email` içinde; `/email/templates` ayrı rotası yok. Gönderim ve geçmiş Aşama 8'de aynı sayfaya eklenecek.
+- Varsayılan/örnek şablon eklenmedi (sahte içerik yok); "devamını istemiyorsanız yanıtlayın" satırı isteğe bağlı olarak şablon metnine elle yazılır.
