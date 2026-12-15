@@ -545,3 +545,13 @@ kontroller (doNotContact adres bazında, günlük sınır, aynı başvuru+adrese
 - Mevcut kayıtlar için `20261215210000_backfill_follow_up_reminders` veri migrasyonu (şema değişmez, tekrar çalıştırılabilir).
 
 **Bilinen sınırlar:** Hatırlatma listesi 200 kayıtla sınırlı; saat bilgisi yok (yalnızca gün); bildirim yok.
+
+## 17. Aşama 10 — Test ve iyileştirme (uygulandı)
+
+**Kapsam:** KVKK araçları, güvenlik başlıkları (CSP), README. Playwright eklenmedi (ek bağımlılık; onay istenmedi, VARSAYIM: ertelendi).
+
+**KVKK (Ayarlar → Kişisel veri araçları):** e-posta adresine göre (büyük/küçük harf duyarsız) kişi kayıtları ve e-posta geçmişi özeti; JSON dışa aktarma (`/api/privacy/export`, oturumlu, no-store, token/ayar yok); kalıcı silme (kişi kayıtları + o adresin tüm e-posta kayıtları; başvuru, şirket, CV korunur; SENDING kayıt varsa reddedilir); saklama temizliği (N aydan eski SENT/FAILED/RECEIVED kayıtlar, önce sayım sonra onay; taslak ve SENDING korunur). `UserSettings.retentionMonths` kullanılmadı: süre her seferinde elle girilir (otomatik silme yok).
+
+**Başlıklar:** CSP (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri`/`form-action 'self'`; `script-src 'unsafe-inline'` Next.js/tema betiği için, geliştirmede ayrıca `unsafe-eval`), COOP same-origin; mevcutlar korundu. HSTS eklenmedi (yalnızca yerel HTTP).
+
+**Bilinen sınırlar:** README'deki liste. Silinen veri yedeklerde kalabilir.
