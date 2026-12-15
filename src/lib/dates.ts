@@ -1,0 +1,26 @@
+/** Uygulamanın takvim günü hesapları Europe/Istanbul'a göre yapılır (PLAN.md varsayımı). */
+export const APP_TIME_ZONE = "Europe/Istanbul";
+
+/**
+ * Verilen anın İstanbul'daki takvim gününü, o günün UTC gece yarısı olarak döndürür.
+ * Prisma `@db.Date` alanları bu biçimde okunur/yazılır, bu yüzden doğrudan karşılaştırılabilir.
+ */
+export function todayInIstanbul(now: Date = new Date()): Date {
+  const ymd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  return new Date(`${ymd}T00:00:00.000Z`);
+}
+
+/** `@db.Date` değerini (UTC gece yarısı) saat kayması olmadan "15 Ara 2026" biçiminde gösterir. */
+export function formatDay(day: Date): string {
+  return day.toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+}
+
+/** Gerçek bir zaman damgasını İstanbul gününe göre gösterir. */
+export function formatDateTime(at: Date): string {
+  return at.toLocaleDateString("tr-TR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric" });
+}
