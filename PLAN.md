@@ -464,3 +464,11 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - Takip listeleri bu aşamada `Application.nextFollowUpAt`'ten okunur (kapanmış durumlar hariç); Aşama 9'da `Reminder`'a bağlanacak. "Yaklaşan görüşmeler" bilerek eklenmedi (Aşama 9).
 - Grafik tek seriyli yatay çubuk (tek ton, renk tek başına anlam taşımaz: etiket + değer + gizli tablo). Çok serili/renkli grafik olmadığı için palet doğrulaması gerekmedi.
 - Entegrasyon test dosyaları aynı DB'yi temizlediği için `fileParallelism: false`.
+
+## 11. Aşama 4 notları
+
+- `companies` ve `contacts` modülleri: Zod şeması → Server Action (`runAction` ile oturum denetimi) → servis → Prisma. Formlar React Hook Form + aynı Zod şeması; sunucu her zaman yeniden doğrular.
+- Şirket tekrar kontrolü `nameKey` ile (NFKC + boşluk sadeleştirme + locale'den bağımsız `toLowerCase`). Bilinen sınır: "YAZILIM" ile "Yazılım" Türkçe ı/I farkı yüzünden aynı sayılmaz.
+- Arama/filtre sunucu tarafı GET formu (URL'de kalır); arama metnindeki `% _ \` karakterleri kaçırılır.
+- Liste en fazla 200 şirket gösterir (sayfalama yok); fazlası varsa ekranda belirtilir.
+- Şirket silme: başvurusu varsa engellenir ve sayı söylenir; kişiler şirketle birlikte silinir.
