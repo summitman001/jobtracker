@@ -472,3 +472,11 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - Arama/filtre sunucu tarafı GET formu (URL'de kalır); arama metnindeki `% _ \` karakterleri kaçırılır.
 - Liste en fazla 200 şirket gösterir (sayfalama yok); fazlası varsa ekranda belirtilir.
 - Şirket silme: başvurusu varsa engellenir ve sayı söylenir; kişiler şirketle birlikte silinir.
+
+## 12. Aşama 5 notları
+
+- Durum kuralları (`transitions.ts`): yanıt durumlarına (Yanıt Geldi, Görüşme, Teklif, Olumsuz) ilk geçişte `respondedAt`, Görüşme'ye ilk geçişte `interviewInvitedAt` set edilir; bir kez set edilen alanlar durum geri alınsa da silinmez. Hazırlanıyor → Gönderildi geçişinde başvuru tarihi boşsa bugün (İstanbul) yazılır.
+- Olası tekrar: aynı şirket + aynı pozisyon (harf duyarsız) için kapanmamış başvuru varsa kayıt, kullanıcı "Yine de kaydet" diyene kadar yapılmaz (DB unique yok, bilinçli).
+- `lastContactAt` formda gün olarak girilir, İstanbul gün başı olarak saklanır (Türkiye sabit UTC+3).
+- CV seçimi alanı hazır; CV listesi Aşama 6'ya kadar boştur. `listCvOptions` şimdilik `applications` servisinde, Aşama 6'da `cv` modülüne taşınabilir.
+- `nextFollowUpAt` yalnızca başvuru alanıdır; `Reminder` ile senkronu Aşama 9'da.
