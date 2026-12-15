@@ -1,0 +1,33 @@
+# bagimliliklar
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+
+# ortam degiskenleri (yalnizca .env.example commit edilir)
+.env*
+!.env.example
+
+# yerel CV deposu (asla commit edilmez)
+/storage/
+
+# uretilen Prisma istemcisi
+/src/generated/
+
+# test ve derleme ciktilari
+/coverage
+*.tsbuildinfo
+
+# Windows / editor / hata ayiklama
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*
+
+# Vercel (ileride)
+.vercel
