@@ -24,3 +24,33 @@ export function formatDay(day: Date): string {
 export function formatDateTime(at: Date): string {
   return at.toLocaleDateString("tr-TR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric" });
 }
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** "2026-12-15" biçimini doğrular (gerçek bir takvim günü olmalı). */
+export function isValidDayString(value: string): boolean {
+  if (!DAY_PATTERN.test(value)) return false;
+  const d = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+/** Gün metnini `@db.Date` biçimine (UTC gece yarısı) çevirir. */
+export function parseDay(value: string): Date {
+  return new Date(`${value}T00:00:00.000Z`);
+}
+
+/** Gün metnini İstanbul gününün başlangıcı olarak gerçek bir zaman damgasına çevirir (Türkiye sabit UTC+3). */
+export function parseIstanbulDayStart(value: string): Date {
+  return new Date(`${value}T00:00:00.000+03:00`);
+}
+
+/** `@db.Date` değerini <input type="date"> için "yyyy-mm-dd" yapar. */
+export function toDayInput(day: Date | null | undefined): string {
+  return day ? day.toISOString().slice(0, 10) : "";
+}
+
+/** Zaman damgasının İstanbul gününü <input type="date"> için "yyyy-mm-dd" yapar. */
+export function toIstanbulDayInput(at: Date | null | undefined): string {
+  if (!at) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}

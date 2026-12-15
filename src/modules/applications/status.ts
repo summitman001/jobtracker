@@ -1,7 +1,7 @@
-import type { ApplicationStatus } from "@/generated/prisma/client";
+import type { ApplicationMethod, ApplicationStatus } from "@/generated/prisma/enums";
 
 /** Gösterim sırası ve Türkçe etiketler (CLAUDE.md §3.C). */
-export const APPLICATION_STATUS_ORDER: ApplicationStatus[] = [
+export const APPLICATION_STATUSES = [
   "PREPARING",
   "SENT",
   "AWAITING_REPLY",
@@ -10,7 +10,9 @@ export const APPLICATION_STATUS_ORDER: ApplicationStatus[] = [
   "OFFER",
   "REJECTED",
   "COMPLETED",
-];
+] as const satisfies readonly ApplicationStatus[];
+
+export const APPLICATION_STATUS_ORDER: ApplicationStatus[] = [...APPLICATION_STATUSES];
 
 export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   PREPARING: "Hazırlanıyor",
@@ -21,6 +23,16 @@ export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   REJECTED: "Olumsuz",
   OFFER: "Teklif",
   COMPLETED: "Tamamlandı",
+};
+
+export const APPLICATION_METHODS = ["EMAIL", "WEBSITE", "LINKEDIN", "REFERRAL", "OTHER"] as const satisfies readonly ApplicationMethod[];
+
+export const APPLICATION_METHOD_LABEL: Record<ApplicationMethod, string> = {
+  EMAIL: "E-posta",
+  WEBSITE: "Web sitesi",
+  LINKEDIN: "LinkedIn",
+  REFERRAL: "Referans",
+  OTHER: "Diğer",
 };
 
 /** Takip gerektirmeyen (kapanmış) durumlar. */

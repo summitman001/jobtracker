@@ -5,7 +5,7 @@ import { isAuthenticated } from "@/lib/auth/server";
 
 export type ActionResult<T = void> =
   | { ok: true; data: T }
-  | { ok: false; error: string; fieldErrors?: Record<string, string> };
+  | { ok: false; error: string; code?: string; fieldErrors?: Record<string, string> };
 
 /**
  * Her Server Action bunun içinde çalışır: oturum denetimi → iş mantığı → standart sonuç.
@@ -25,7 +25,7 @@ export async function runAction<T>(fn: () => Promise<T>): Promise<ActionResult<T
       }
       return { ok: false, error: "Girdiğiniz bilgileri kontrol edin.", fieldErrors };
     }
-    if (err instanceof AppError) return { ok: false, error: err.message };
+    if (err instanceof AppError) return { ok: false, error: err.message, code: err.code };
     console.error("Beklenmeyen action hatası:", err instanceof Error ? err.name : "bilinmiyor");
     return { ok: false, error: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin." };
   }

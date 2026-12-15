@@ -2,7 +2,7 @@
 export class AppError extends Error {
   constructor(
     message: string,
-    public readonly code: "NOT_FOUND" | "CONFLICT" | "VALIDATION" | "UNAUTHORIZED",
+    public readonly code: "NOT_FOUND" | "CONFLICT" | "VALIDATION" | "UNAUTHORIZED" | "NEEDS_CONFIRMATION",
   ) {
     super(message);
     this.name = new.target.name;
@@ -16,6 +16,13 @@ export class NotFoundError extends AppError {
 export class ConflictError extends AppError {
   constructor(message: string) {
     super(message, "CONFLICT");
+  }
+}
+
+/** İşlem yapılabilir ama kullanıcının bilerek onaylaması gerekir (örn. olası tekrar kayıt). */
+export class NeedsConfirmationError extends AppError {
+  constructor(message: string) {
+    super(message, "NEEDS_CONFIRMATION");
   }
 }
 
