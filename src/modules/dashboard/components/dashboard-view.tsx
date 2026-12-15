@@ -3,12 +3,12 @@ import { Panel } from "@/components/shared/panel";
 import { StatCard } from "@/components/shared/stat-card";
 import { APPLICATION_STATUS_LABEL } from "@/modules/applications";
 import type { DashboardData } from "../queries";
-import { FollowUpList } from "./follow-up-list";
+import { AwaitingList, ReminderList } from "./follow-up-list";
 import { RecentApplications } from "./recent-applications";
 import { StatusChart } from "./status-chart";
 
 export function DashboardView({ data }: { data: DashboardData }) {
-  const { totals, statusCounts, recent, followUps } = data;
+  const { totals, statusCounts, recent, reminders } = data;
   const chartData = statusCounts.map((s) => ({ label: APPLICATION_STATUS_LABEL[s.status], count: s.count }));
 
   return (
@@ -36,17 +36,19 @@ export function DashboardView({ data }: { data: DashboardData }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title={`Bugün takip edilecekler (${followUps.todayCount})`} description="Kapanmamış başvurular, takip tarihi bugün">
-          <FollowUpList items={followUps.today} total={followUps.todayCount} emptyText="Bugün için takip yok." />
+        <Panel title={`Bugün takip edilecekler (${reminders.todayCount})`} description="Vadesi bugün olan açık hatırlatmalar">
+          <ReminderList items={reminders.today} total={reminders.todayCount} emptyText="Bugün için hatırlatma yok." />
         </Panel>
-        <Panel title={`Gecikmiş takipler (${followUps.overdueCount})`} description="Takip tarihi geçmiş, kapanmamış başvurular">
-          <FollowUpList items={followUps.overdue} total={followUps.overdueCount} emptyText="Gecikmiş takip yok." />
+        <Panel title={`Gecikmiş takipler (${reminders.overdueCount})`} description="Vadesi geçmiş, tamamlanmamış hatırlatmalar">
+          <ReminderList items={reminders.overdue} total={reminders.overdueCount} emptyText="Gecikmiş hatırlatma yok." />
+        </Panel>
+        <Panel title={`Yaklaşan görüşmeler (${reminders.interviewCount})`} description="Bugün ve sonrası için görüşme hatırlatmaları">
+          <ReminderList items={reminders.interviews} total={reminders.interviewCount} emptyText="Yaklaşan görüşme yok." />
+        </Panel>
+        <Panel title={`Yanıt bekleyen başvurular (${reminders.awaitingCount})`} description="Gönderildi ve Yanıt Bekleniyor durumundakiler">
+          <AwaitingList items={reminders.awaiting} total={reminders.awaitingCount} />
         </Panel>
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        Yaklaşan görüşmeler ve hatırlatma yönetimi henüz geliştirilmedi (planda Aşama 9); bu liste şimdilik yalnızca başvurulardaki takip tarihini kullanıyor.
-      </p>
     </div>
   );
 }
