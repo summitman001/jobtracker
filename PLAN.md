@@ -533,3 +533,15 @@ kontroller (doNotContact adres bazında, günlük sınır, aynı başvuru+adrese
 - `TOKEN_ENCRYPTION_KEY` kaybolursa kayıtlı token çözülemez → Gmail yeniden bağlanır (veri kaybı yok).
 - Günlük sınır sayımı ile gönderim arası eşzamanlı yarış kabul edildi (tek kullanıcı, VARSAYIM).
 - Mesajlar yalnızca düz metin; imza/HTML yok. Taslak düzenleme yok (sil ve yeniden hazırla).
+
+## 16. Aşama 9 — Hatırlatma sistemi (uygulandı)
+
+**Kapsam:** Hatırlatma (Reminder) CRUD, `Application.nextFollowUpAt` ile senkron, dashboard listeleri, `/reminders` sayfası. Yalnızca uygulama içi; e-posta/push bildirimi yok (VARSAYIM). Kullanıcı kararı: Gmail şimdilik bağlanmayacak/gönderim yapılmayacak; şablon ve önizleme ekranları olduğu gibi kalır, Gmail kurulum adımları (§15) ertelendi.
+
+**Kararlar**
+- Bir başvurunun en fazla bir açık (doneAt boş) FOLLOW_UP hatırlatması olur; başvuru oluşturma/güncelleme aynı işlemde (transaction) bunu senkronlar. Tarih boşsa silinir, doluysa güncellenir/oluşturulur. `dueAt` = takip gününün İstanbul gün başı.
+- Takip hatırlatması tamamlanınca veya silinince başvurudaki takip tarihi temizlenir. Tamamlanan takip yeniden açılamaz (yeni tarih başvurudan verilir). FOLLOW_UP türü elle oluşturulamaz/düzenlenemez; INTERVIEW ve CUSTOM elle yönetilir.
+- Dashboard: Bugün / Gecikmiş / Yaklaşan görüşmeler / Yanıt bekleyen başvurular. Gün sınırları Europe/Istanbul. Tamamlananlar listelerde yok; Olumsuz/Tamamlandı başvuruların takip ve görüşme hatırlatmaları gizlenir, özel (CUSTOM) hatırlatmalar görünür kalır. Liste 8 kayıtla sınırlı, sayaç gerçek toplamı verir.
+- Mevcut kayıtlar için `20261215210000_backfill_follow_up_reminders` veri migrasyonu (şema değişmez, tekrar çalıştırılabilir).
+
+**Bilinen sınırlar:** Hatırlatma listesi 200 kayıtla sınırlı; saat bilgisi yok (yalnızca gün); bildirim yok.

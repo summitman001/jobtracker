@@ -45,7 +45,7 @@ describe.skipIf(!url)("dashboard sorguları (gerçek PostgreSQL)", () => {
     const d = await load();
     expect(d.totals).toEqual({ companies: 0, applications: 0, emailsSent: 0, responded: 0, interviewInvited: 0, awaitingReply: 0 });
     expect(d.recent).toEqual([]);
-    expect(d.followUps).toMatchObject({ todayCount: 0, overdueCount: 0, today: [], overdue: [] });
+    expect(d.reminders).toEqual({ today: [], todayCount: 0, overdue: [], overdueCount: 0, interviews: [], interviewCount: 0, awaiting: [], awaitingCount: 0 });
     expect(d.statusCounts).toHaveLength(8);
     expect(d.statusCounts.every((s) => s.count === 0)).toBe(true);
   });
@@ -57,12 +57,20 @@ describe.skipIf(!url)("dashboard sorguları (gerçek PostgreSQL)", () => {
       prisma.application.create({ data: { companyId: acme.id, position, method: "EMAIL", ...extra } });
 
     await mk("A-hazir"); // PREPARING
-    await mk("B-bekliyor", { status: "SENT", nextFollowUpAt: new Date("2026-12-15") }); // bugün
-    await mk("C-gecikmis", { status: "AWAITING_REPLY", nextFollowUpAt: new Date("2026-12-10") }); // gecikmiş
+    const b = await mk("B-bekliyor", { status: "SENT" });
+    const c = await mk("C-gecikmis", { status: "AWAITING_REPLY" });
     await mk("D-yanit", { status: "REPLIED", respondedAt: NOW });
-    await mk("E-gorusme", { status: "INTERVIEW", respondedAt: NOW, interviewInvitedAt: NOW, nextFollowUpAt: new Date("2026-12-15") }); // bugün
-    await mk("F-olumsuz", { status: "REJECTED", respondedAt: NOW, nextFollowUpAt: new Date("2026-12-01") }); // kapalı: gecikmişe girmez
-    await mk("G-yarin", { status: "SENT", nextFollowUpAt: new Date("2026-12-16") }); // gelecek
+    const e = await mk("E-gorusme", { status: "INTERVIEW", respondedAt: NOW, interviewInvitedAt: NOW });
+    const f = await mk("F-olumsuz", { status: "REJECTED", respondedAt: NOW });
+    const g = await mk("G-yarin", { status: "SENT" });
+    const at = (day: string) => new Date(`${day}T00:00:00+03:00`); // İstanbul gün başı
+    const rem = (applicationId: string, type: "FOLLOW_UP" | "INTERVIEW" | "CUSTOM", day: string, extra: Record<string, unknown> = {}) =>
+      prisma.reminder.create({ data: { applicationId, type, title: `${type} ${day}`, dueAt: at(day), ...extra } });
+    await rem(b.id, "FOLLOW_UP", "2026-12-15"); // bugün
+    await rem(c.id, "FOLLOW_UP", "2026-12-10"); // gecikmiş
+    await rem(e.id, "FOLLOW_UP", "2026-12-15"); // bugün
+    await rem(f.id, "FOLLOW_UP", "2026-12-01"); // kapalı başvuru: gecikmişe girmez
+    await rem(g.id, "FOLLOW_UP", "2026-12-16"); // gelecek
 
     await prisma.emailLog.createMany({
       data: [
@@ -77,20 +85,23 @@ describe.skipIf(!url)("dashboard sorguları (gerçek PostgreSQL)", () => {
     expect(d.totals).toEqual({ companies: 2, applications: 7, emailsSent: 1, responded: 3, interviewInvited: 1, awaitingReply: 3 });
     const count = (s: string) => d.statusCounts.find((x) => x.status === s)?.count;
     expect([count("PREPARING"), count("SENT"), count("AWAITING_REPLY"), count("REPLIED"), count("INTERVIEW"), count("REJECTED"), count("OFFER")]).toEqual([1, 2, 1, 1, 1, 1, 0]);
-    expect(d.followUps.todayCount).toBe(2);
-    expect(d.followUps.today.map((i) => i.position).sort()).toEqual(["B-bekliyor", "E-gorusme"]);
-    expect(d.followUps.overdueCount).toBe(1);
-    expect(d.followUps.overdue[0]).toMatchObject({ position: "C-gecikmis", companyName: "Acme" });
+    expect(d.reminders.todayCount).toBe(2);
+    expect(d.reminders.today.map((i) => i.position).sort()).toEqual(["B-bekliyor", "E-gorusme"]);
+    expect(d.reminders.overdueCount).toBe(1);
+    expect(d.reminders.overdue[0]).toMatchObject({ position: "C-gecikmis", companyName: "Acme", type: "FOLLOW_UP" });
+    expect(d.reminders.awaitingCount).toBe(3); // B, C, G
+    expect(d.reminders.awaiting.map((a) => a.position).sort()).toEqual(["B-bekliyor", "C-gecikmis", "G-yarin"]);
     expect(d.recent).toHaveLength(5);
     expect(d.recent[0].position).toBe("G-yarin"); // en son eklenen
   });
 
   it("'bugün' İstanbul gününe göre hesaplanır (UTC 21:30 → ertesi gün)", async () => {
     const c = await prisma.company.create({ data: { name: "Acme", nameKey: "acme" } });
-    await prisma.application.create({ data: { companyId: c.id, position: "P", method: "EMAIL", status: "SENT", nextFollowUpAt: new Date("2026-12-16") } });
+    const a = await prisma.application.create({ data: { companyId: c.id, position: "P", method: "EMAIL", status: "SENT" } });
+    await prisma.reminder.create({ data: { applicationId: a.id, type: "FOLLOW_UP", title: "t", dueAt: new Date("2026-12-16T00:00:00+03:00") } });
     const { getDashboardData } = await import("@/modules/dashboard/queries");
     const lateUtc = new Date("2026-12-15T21:30:00Z"); // İstanbul: 16 Aralık 00:30
-    expect((await getDashboardData(lateUtc)).followUps.todayCount).toBe(1);
-    expect((await getDashboardData(NOW)).followUps.todayCount).toBe(0);
+    expect((await getDashboardData(lateUtc)).reminders.todayCount).toBe(1);
+    expect((await getDashboardData(NOW)).reminders.todayCount).toBe(0);
   });
 });
