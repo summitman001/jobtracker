@@ -11,6 +11,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Entegrasyon dosyaları aynı test veritabanını temizler; birbirine karışmasın diye sırayla çalışır.
+    fileParallelism: false,
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
   },
 });
