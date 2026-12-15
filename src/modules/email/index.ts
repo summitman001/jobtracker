@@ -1,4 +1,10 @@
+export { CheckRepliesButton } from "./components/check-replies-button";
+export { ComposeDialog } from "./components/compose-dialog";
+export { DraftActions } from "./components/draft-actions";
+export { EmailHistory } from "./components/email-history";
+export { EmailStatusBadge } from "./components/email-status";
 export { TemplateFormDialog } from "./components/template-form-dialog";
 export { TemplateList } from "./components/template-list";
+export { getEmailLog, listComposeOptions, listEmailLogs } from "./compose-service";
 export { renderTemplate, TEMPLATE_VARIABLES, TemplateError } from "./template-engine";
 export { createEmailTemplate, deleteEmailTemplate, getEmailTemplate, listEmailTemplates, listPreviewSources, updateEmailTemplate } from "./template-service";
