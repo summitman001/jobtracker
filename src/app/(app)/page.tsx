@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shared/module-placeholder";
-import { navItems } from "@/components/layout/nav";
+import { PageHeader } from "@/components/layout/page-header";
+import { DashboardView, getDashboardData } from "@/modules/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function DashboardPage() {
-  return <ModulePlaceholder item={navItems[0]} />;
+export default async function DashboardPage() {
+  const data = await getDashboardData();
+  return (
+    <>
+      <PageHeader title="Dashboard" description="Başvuru ve takip özeti" />
+      <DashboardView data={data} />
+    </>
+  );
 }
