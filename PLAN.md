@@ -500,3 +500,36 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - `senderName` için `UserSettings.displayName` Ayarlar sayfası (Aşama 8) gelince kullanılacak; şimdilik önizlemede elle girilir.
 - Şablon sayfası `/email` içinde; `/email/templates` ayrı rotası yok. Gönderim ve geçmiş Aşama 8'de aynı sayfaya eklenecek.
 - Varsayılan/örnek şablon eklenmedi (sahte içerik yok); "devamını istemiyorsanız yanıtlayın" satırı isteğe bağlı olarak şablon metnine elle yazılır.
+
+## 15. Aşama 8 notları
+
+### Mimari
+- `src/lib/gmail/types.ts`: `GmailClient` arayüzü (`send`, `listThreadMessages`) ve `GmailError` (`definite`: mesajın gönderilmediği kesin mi, `needsReauth`). Uygulama yalnızca bu arayüzü bilir; `google.ts` gerçek `googleapis` uygulamasıdır. Otomatik testler **sahte** istemci kullanır, gerçek Gmail'e gitmez.
+- `src/lib/crypto.ts`: AES-256-GCM, `v1:<iv>:<tag>:<ct>`. Yalnızca **refresh token** saklanır (şifreli); access token hiç saklanmaz.
+- `src/lib/gmail/mime.ts`: `nodemailer/lib/mail-composer` ile text/plain UTF-8 MIME + tek PDF eki. Başlıklarda satır sonu ve çoklu alıcı reddedilir.
+- OAuth: `/api/auth/google/start` (state + PKCE, httpOnly `jt_oauth` çerezi, 10 dk) ve `/callback` (state zamanlama-güvenli karşılaştırılır, çerez tek kullanımlık). `id_token` doğrulanır, `email_verified` aranır. Gönderme izni verilmediyse bağlanmaz.
+- Kapsamlar: varsayılan `openid email gmail.send`. "Okuma izniyle bağla" seçilirse ek olarak `gmail.readonly` (yanıt takibi için).
+
+### Gönderim akışı (PLAN §3.5 uygulaması)
+Taslak (anlık görüntü) → önizleme sayfası `/email/[id]` → onay penceresi → `sendDraft(id)`:
+kontroller (doNotContact adres bazında, günlük sınır, aynı başvuru+adrese tekrar onayı) → ek/token hazırlığı → **atomik `DRAFT→SENDING`** (`updateMany ... WHERE status='DRAFT'`) → Gmail → `SENT`/`FAILED`.
+- Kesin hata (4xx, geçersiz token, MIME hatası) → `FAILED`; "Taslağa geri al" ile yeniden önizlenip onaylanabilir.
+- Belirsiz hata (ağ, 5xx, zaman aşımı) → `SENDING`'de kalır, otomatik yeniden deneme yok; kullanıcı Gmail'i kontrol edip "gönderilmiş/gönderilmemiş" işaretler.
+- Başarılı gönderimde başvurunun `lastContactAt` alanı güncellenir; "Hazırlanıyor" ise "Gönderildi" olur. Daha ilerideki durum (örn. Görüşme) geri alınmaz. Bu yan etki başarısız olsa gönderim sonucunu bozmaz.
+- Yanıt takibi: yalnızca **elle** "Yanıtları denetle". Son 60 gündeki en çok 50 konuşma taranır; yeni mesajlar `INBOUND/RECEIVED` kaydı olur (gönderen, konu, Gmail özeti; tam gövde okunmaz). **Başvuru durumu otomatik değişmez.**
+
+### Senin yapman gerekenler (gerçek Gmail için)
+1. Google Cloud Console'da proje aç, **Gmail API**'yi etkinleştir.
+2. OAuth consent screen: User type External; kendi hesabını test kullanıcısı olarak ekle.
+3. Credentials > OAuth client ID > Web application; Authorized redirect URI: `http://localhost:3000/api/auth/google/callback`.
+4. `.env`'e `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `TOKEN_ENCRYPTION_KEY` ekle; sunucuyu yeniden başlat.
+5. Ayarlar'dan adını gir, Gmail'i bağla. **Gerçek gönderim testini yalnızca kendi hesabına, kendin onaylayarak yap.**
+
+### DOĞRULANACAK / sınırlar
+- Gerçek Google akışı (izin ekranı, token değişimi, gerçek gönderim, thread okuma, revoke) bu oturumda **denenmedi**; yalnızca sahte istemci ve birim/entegrasyon testleri var.
+- "Testing" durumundaki Google projelerinde refresh token yaklaşık 7 gün sonra geçersiz olabilir; olursa uygulama "yeniden bağlanmalı" der. Kalıcı çözüm için uygulamayı "In production" yapmak (doğrulama gerekmeyebilir) veya periyodik yeniden bağlanmak gerekir.
+- `gmail.readonly` kısıtlı kapsamdır; kişisel kullanımda sorun çıkması beklenmez ama koşullar doğrulanmadı.
+- `googleapis@191`, `nodemailer@10.6.7` ile gerçek MIME oluşturma birim testle doğrulandı; Gmail'in bu MIME'ı kabulü gerçek gönderimde doğrulanacak.
+- `TOKEN_ENCRYPTION_KEY` kaybolursa kayıtlı token çözülemez → Gmail yeniden bağlanır (veri kaybı yok).
+- Günlük sınır sayımı ile gönderim arası eşzamanlı yarış kabul edildi (tek kullanıcı, VARSAYIM).
+- Mesajlar yalnızca düz metin; imza/HTML yok. Taslak düzenleme yok (sil ve yeniden hazırla).
