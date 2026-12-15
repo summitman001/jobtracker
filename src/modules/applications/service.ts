@@ -5,6 +5,7 @@ import { parseDay, todayInIstanbul } from "@/lib/dates";
 import { ConflictError, NeedsConfirmationError, NotFoundError, prismaCode } from "@/lib/errors";
 import type { ApplicationData, ApplicationListFilter } from "./schema";
 import { CLOSED_STATUSES } from "./status";
+import { syncFollowUpReminder } from "./follow-up-sync";
 import { computeStatusEffects } from "./transitions";
 
 const LIST_LIMIT = 200;
@@ -51,7 +52,11 @@ export async function createApplication(data: ApplicationData, options: SaveOpti
     todayInIstanbul(now),
   );
   // Yeni kayıtta başlangıç durumu PREPARING sayılır; SENT ile oluşturulursa appliedAt boşsa bugüne ayarlanır.
-  return getDb().application.create({ data: { ...data, ...effects } });
+  return getDb().$transaction(async (tx) => {
+    const created = await tx.application.create({ data: { ...data, ...effects } });
+    await syncFollowUpReminder(tx, created);
+    return created;
+  });
 }
 
 export async function updateApplication(id: string, data: ApplicationData, options: SaveOptions = {}) {
@@ -68,7 +73,11 @@ export async function updateApplication(id: string, data: ApplicationData, optio
     todayInIstanbul(now),
   );
   try {
-    return await db.application.update({ where: { id }, data: { ...data, ...effects } });
+    return await db.$transaction(async (tx) => {
+      const updated = await tx.application.update({ where: { id }, data: { ...data, ...effects } });
+      await syncFollowUpReminder(tx, updated);
+      return updated;
+    });
   } catch (err) {
     if (prismaCode(err) === "P2025") throw new NotFoundError("Başvuru bulunamadı.");
     throw err;
