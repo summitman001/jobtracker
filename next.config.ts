@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  experimental: {
+    // CV yükleme (CV_MAX_BYTES en fazla 25 MB) Server Action ile yapılır; asıl sınır sunucuda uygulanır.
+    serverActions: { bodySizeLimit: "26mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

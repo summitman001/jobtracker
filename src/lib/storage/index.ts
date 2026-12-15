@@ -12,7 +12,7 @@ let instance: StorageProvider | undefined;
 export function getStorage(): StorageProvider {
   if (!instance) {
     const env = getEnv();
-    instance = createLocalStorage(path.resolve(process.cwd(), env.STORAGE_LOCAL_DIR));
+    instance = createLocalStorage(path.resolve(/*turbopackIgnore: true*/ process.cwd(), env.STORAGE_LOCAL_DIR));
   }
   return instance;
 }
