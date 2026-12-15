@@ -450,3 +450,10 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - `cacheComponents` / `partialPrefetching`: `create-next-app` bunları varsayılan açıyordu; kimlik doğrulamalı, dinamik bir uygulamada gereksiz olduğundan **kapatıldı**.
 - shadcn `cn` paketini (shadcn'in kendi `clsx`+`tailwind-merge` yerine geçen paketi) ve `radix-ui`, `class-variance-authority`, `tw-animate-css` bağımlılıklarını ekledi.
 - Parola özeti `scrypt:N:r:p:salt:hash` biçiminde (`$` içermez; `.env` değişken genişletmesinde bozulmasın diye).
+
+## 9. Aşama 2 notları
+
+- Şema `prisma/schema.prisma`, tek migration `*_init`. PLAN.md §4 ile birebir; ek olarak tüm `DateTime` alanları `timestamptz(3)`, `appliedAt`/`nextFollowUpAt` `date`.
+- Migration'a elle eklenen CHECK kısıtları: `Company.nameKey` normalize, `Contact.email` küçük harf, `CvFile.sizeBytes > 0`, `UserSettings.id = 'singleton'` ve ayar sınırları.
+- Seed `prisma/seed.sql` (düz SQL, `tsx` gibi ek paket gerektirmez); yalnızca `UserSettings` tekil kaydını ekler, tekrar çalıştırmak güvenlidir.
+- Entegrasyon testleri `TEST_DATABASE_URL` (adı `_test` ile bitmeli) olmadan atlanır.
