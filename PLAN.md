@@ -480,3 +480,13 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - `lastContactAt` formda gün olarak girilir, İstanbul gün başı olarak saklanır (Türkiye sabit UTC+3).
 - CV seçimi alanı hazır; CV listesi Aşama 6'ya kadar boştur. `listCvOptions` şimdilik `applications` servisinde, Aşama 6'da `cv` modülüne taşınabilir.
 - `nextFollowUpAt` yalnızca başvuru alanıdır; `Reminder` ile senkronu Aşama 9'da.
+
+## 13. Aşama 6 notları
+
+- Yükleme Server Action ile (`uploadCvAction`, FormData). Sunucu her zaman yeniden doğrular: uzantı `.pdf`, MIME `application/pdf`, boyut (`CV_MAX_BYTES`, varsayılan 5 MB), dosya başı `%PDF-` imzası. İstemci denetimi yalnızca hızlı geri bildirimdir.
+- Diskteki anahtar rastgele (`cv/<uuid>.pdf`); kullanıcının verdiği ad yalnızca görünen ad olarak temizlenip saklanır. İçerik SHA-256 ile tekrar yüklemeyi engeller (ad farklı olsa da).
+- İndirme `GET /api/cv/[id]`: `proxy.ts` ve route içinde oturum kontrolü, `attachment`, `nosniff`, `private, no-store`. Dosyalar `public/` altında değil, `STORAGE_LOCAL_DIR` altında.
+- Başvuruda kullanılan CV silinemez (DB `Restrict` + servis kontrolü); arşivlenir. Arşivli CV yeni başvuruda seçilemez, zaten bağlı olan başvuruda kalır.
+- `bodySizeLimit` 26 MB: `CV_MAX_BYTES` üst sınırı (25 MB) kadar; gerçek sınır sunucu kodunda uygulanır. Bu sınır diğer Server Action'ları da kapsar.
+- VARSAYIM: PDF içeriğinin zararsızlığı (gömülü script vb.) taranmaz; yalnızca imza kontrol edilir ve dosya hiç satır içi (inline) sunulmaz, hep indirilir.
+- Virüs taraması, `defaultCvFileId` ayarı (Aşama 7/10) ve önizleme yoktur.
