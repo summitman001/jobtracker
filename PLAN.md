@@ -78,7 +78,7 @@ is_Takip/
    │  ├─ gmail/                  # OAuth istemcisi, MIME üretimi, gönderim sarmalayıcı
    │  ├─ actions.ts              # server action sarmalayıcı (auth + zod + hata biçimi)
    │  └─ dates.ts                # Europe/Istanbul gün hesapları
-   └─ middleware.ts             # oturum yoksa /login'e yönlendirir
+   └─ proxy.ts                  # (Next.js 16'da "middleware" bu adı aldı) oturum yoksa /login'e yönlendirir
 ```
 
 | Klasör | Sorumluluk |
@@ -427,3 +427,26 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - Antivirüs taraması, uygulama düzeyinde CV şifrelemesi, otomatik yanıt eşleştirme ve çok kullanıcılı mimari bu sürümün **dışındadır**.
 
 **Onay bekleniyor: Aşama 1'e geçmeden önce §6'daki kararlar ve bu plan.**
+
+---
+
+## 8. Aşama 1 sonrası: doğrulanan maddeler ve sapmalar
+
+**Seçilen sürümler** (`npm view` ve kurulumla doğrulandı, 2026-12-15):
+- Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3` (scaffold'ın seçtiği), shadcn CLI `4.24.1` (stil: `radix-nova`), TypeScript `5.9.x`, ESLint `10.x`, Vitest `5.1.x`, Zod `4.6.x`.
+- **TypeScript 7.0.2 seçilmedi:** `eslint-config-next` TypeScript `<6.1.0` istiyor; scaffold'ın seçtiği `^5` ile devam edildi.
+- **Prisma `7.10.1` (kararlı) seçildi.** npm'deki `latest` etiketi `8.0.0-rc.43` (sürüm adayı) olduğu için kullanılmadı; Prisma'nın kendi dokümanı da 7 için `prisma@prev` diyor.
+- Prisma 7, `@prisma/adapter-pg` + `pg` sürücü bağdaştırıcısını **zorunlu** kılıyor (plana ek paket: `@prisma/adapter-pg`, `pg`, `@types/pg`). `dotenv` eklenmedi; yapılandırma `.env`'i Node'un `process.loadEnvFile` ile yüklüyor.
+- Config dosyası `prisma7.config.ts` (Prisma 7.10+ adlandırması); üretilen istemci `src/generated/prisma` (gitignore'da, `postinstall` ile üretilir).
+
+**Kapatılan "DOĞRULANACAK" maddeleri**
+- Middleware → **`proxy.ts`** (Next 16'da yeniden adlandırıldı, varsayılan Node.js runtime). Doğrulandı.
+- Server Action gövde sınırı: varsayılan 1 MB, ayar `experimental.serverActions.bodySizeLimit` altında. Aşama 6'da CV için artırılacak.
+- Paket sürümleri ve Node 24 uyumu: Next/Prisma/Vitest Node 24 ile kuruldu ve çalıştı.
+
+**Hâlâ açık:** Google OAuth token ömrü ve scope sınıfı, `googleapis`/`nodemailer` uyumu (Aşama 8).
+
+**Sapmalar**
+- `cacheComponents` / `partialPrefetching`: `create-next-app` bunları varsayılan açıyordu; kimlik doğrulamalı, dinamik bir uygulamada gereksiz olduğundan **kapatıldı**.
+- shadcn `cn` paketini (shadcn'in kendi `clsx`+`tailwind-merge` yerine geçen paketi) ve `radix-ui`, `class-variance-authority`, `tw-animate-css` bağımlılıklarını ekledi.
+- Parola özeti `scrypt:N:r:p:salt:hash` biçiminde (`$` içermez; `.env` değişken genişletmesinde bozulmasın diye).
