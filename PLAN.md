@@ -457,3 +457,10 @@ Her aşama sonunda (CLAUDE.md §7): yapılanlar, değişen dosyalar, çalıştı
 - Migration'a elle eklenen CHECK kısıtları: `Company.nameKey` normalize, `Contact.email` küçük harf, `CvFile.sizeBytes > 0`, `UserSettings.id = 'singleton'` ve ayar sınırları.
 - Seed `prisma/seed.sql` (düz SQL, `tsx` gibi ek paket gerektirmez); yalnızca `UserSettings` tekil kaydını ekler, tekrar çalıştırmak güvenlidir.
 - Entegrasyon testleri `TEST_DATABASE_URL` (adı `_test` ile bitmeli) olmadan atlanır.
+
+## 10. Aşama 3 notları
+
+- Dashboard tamamen gerçek sorgularla çalışır; boş veritabanında sıfırlar ve boş durum metinleri gösterir.
+- Takip listeleri bu aşamada `Application.nextFollowUpAt`'ten okunur (kapanmış durumlar hariç); Aşama 9'da `Reminder`'a bağlanacak. "Yaklaşan görüşmeler" bilerek eklenmedi (Aşama 9).
+- Grafik tek seriyli yatay çubuk (tek ton, renk tek başına anlam taşımaz: etiket + değer + gizli tablo). Çok serili/renkli grafik olmadığı için palet doğrulaması gerekmedi.
+- Entegrasyon test dosyaları aynı DB'yi temizlediği için `fileParallelism: false`.
