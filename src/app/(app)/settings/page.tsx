@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Panel } from "@/components/shared/panel";
 import { googleConfigStatus } from "@/lib/gmail/google";
+import { PrivacyTools } from "@/modules/privacy";
 import { GmailCard, getGmailStatus, getSettings, ProfileForm } from "@/modules/settings";
 
 export const metadata: Metadata = { title: "Ayarlar" };
@@ -35,6 +36,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </Panel>
         <Panel title="Gönderen ve sınırlar" description="E-posta şablonlarında kullanılır">
           <ProfileForm initial={{ displayName: settings.displayName, dailySendLimit: settings.dailySendLimit }} />
+        </Panel>
+      </div>
+      <div className="mt-4">
+        <Panel title="Kişisel veri araçları (KVKK)" description="İK kişilerinin verilerini dışa aktarın veya silin; eski e-posta kayıtlarını temizleyin">
+          <PrivacyTools />
         </Panel>
       </div>
     </>
