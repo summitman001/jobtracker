@@ -54,3 +54,24 @@ export function toIstanbulDayInput(at: Date | null | undefined): string {
   if (!at) return "";
   return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Bir anın İstanbul gününün sınırları: [start, end). Türkiye sabit UTC+3 olduğundan gün her zaman 24 saattir.
+ * Hatırlatma sorguları "bugün", "gecikmiş" ve "yaklaşan" ayrımını bu sınırlarla yapar.
+ */
+export function istanbulDayBounds(at: Date = new Date()): { start: Date; end: Date } {
+  const start = parseIstanbulDayStart(toDayInput(todayInIstanbul(at)));
+  return { start, end: new Date(start.getTime() + DAY_MS) };
+}
+
+/** Bir zaman damgasının İstanbul gününü `@db.Date` biçiminde (UTC gece yarısı) verir. */
+export function istanbulDayOf(at: Date): Date {
+  return parseDay(toIstanbulDayInput(at));
+}
+
+/** İstanbul gün başlangıcına n gün ekler (n negatif olabilir). */
+export function addIstanbulDays(start: Date, n: number): Date {
+  return new Date(start.getTime() + n * DAY_MS);
+}
