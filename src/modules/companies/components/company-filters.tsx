@@ -20,7 +20,7 @@ export function CompanyFilters({
 }) {
   const active = Boolean(q || industry || city);
   return (
-    <form method="get" role="search" className="mb-4 grid gap-2 sm:grid-cols-[1fr_12rem_12rem_auto]">
+    <form method="get" role="search" className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input name="q" defaultValue={q} placeholder="Ad, sektör, şehir veya web sitesi ara" aria-label="Şirket ara" className="pl-8" />
