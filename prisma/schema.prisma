@@ -1,0 +1,9 @@
+// Aşama 1: yalnızca bağlantı ve istemci üreticisi. Modeller Aşama 2'de eklenecek.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

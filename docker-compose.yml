@@ -1,0 +1,22 @@
+# Yerel geliştirme veritabanı. Parola .env'deki POSTGRES_PASSWORD'den gelir; dosyada gizli bilgi yok.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: jobtracker-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobtracker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında tanımlı olmalı}
+      POSTGRES_DB: ${POSTGRES_DB:-jobtracker}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - jobtracker-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-jobtracker} -d $${POSTGRES_DB:-jobtracker}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  jobtracker-pgdata:
