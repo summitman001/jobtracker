@@ -91,3 +91,8 @@ export async function listFilterOptions() {
     cities: cities.flatMap((c) => (c.city ? [c.city] : [])),
   };
 }
+
+/** Başka modüllerdeki seçim kutuları için (örn. başvuru formu) şirket adı listesi. */
+export async function listCompanyOptions() {
+  return getDb().company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
+}
