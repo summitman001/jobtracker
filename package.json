@@ -19,6 +19,7 @@
     "auth:hash": "node scripts/hash-password.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.20",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "class-variance-authority": "^0.7.1",
@@ -30,6 +31,7 @@
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
     "shadcn": "^4.24.1",
